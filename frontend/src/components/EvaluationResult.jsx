@@ -181,10 +181,10 @@ export default function EvaluationResult({ result, evaluationId }) {
         </div>
       </div>
 
-      {/* ── M2.1 Relevance Agent Card ── */}
+      {/* ── Relevance Agent Card ── */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-          <h4 className="font-bold text-slate-800 text-sm">🎯 M2.1 Relevance Judge Agent</h4>
+          <h4 className="font-bold text-slate-800 text-sm">🎯 Relevance Judge Agent</h4>
           <div className="flex items-center gap-2">
             {scores?.relevance?.scale_tier && (
               <span className={`text-xs font-bold px-2 py-0.5 rounded border ${relevanceTierStyle}`}>
@@ -216,10 +216,10 @@ export default function EvaluationResult({ result, evaluationId }) {
         )}
       </div>
 
-      {/* ── M2.2 Accuracy Agent Card ── */}
+      {/* ── Accuracy Agent Card ── */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-          <h4 className="font-bold text-slate-800 text-sm">⚖️ M2.2 Accuracy Judge Agent</h4>
+          <h4 className="font-bold text-slate-800 text-sm">⚖️ Accuracy Judge Agent</h4>
           <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
             {scores?.accuracy?.score ?? 'N/A'}/10
           </span>
@@ -273,10 +273,10 @@ export default function EvaluationResult({ result, evaluationId }) {
         </div>
       </div>
 
-      {/* ── M2.3 Hallucination Agent Card ── */}
+      {/* ── Hallucination Agent Card ── */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-          <h4 className="font-bold text-slate-800 text-sm">🔍 M2.3 Hallucination Detection Agent</h4>
+          <h4 className="font-bold text-slate-800 text-sm">🔍 Hallucination Detection Agent</h4>
           <div className="flex items-center gap-2">
             <span className={`text-xs font-bold px-2 py-0.5 rounded border ${SEVERITY_BADGES[scores?.hallucination?.severity] || 'bg-slate-100 text-slate-700'}`}>
               {scores?.hallucination?.severity || 'N/A'}

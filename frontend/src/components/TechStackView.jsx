@@ -78,7 +78,7 @@ export default function TechStackView() {
           Technology Stack Architecture
         </h2>
         <p className="text-slate-500 text-sm mt-1">
-          Detailed overview of libraries, frameworks, models, and databases powering Milestone 1.
+          Detailed overview of libraries, frameworks, models, and databases powering the platform.
         </p>
       </div>
 

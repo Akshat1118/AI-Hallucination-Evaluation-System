@@ -24,7 +24,7 @@ export default function App() {
                   AI Hallucination Evaluation System
                 </h1>
                 <span className="text-xs bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold px-2 py-0.5 rounded-full">
-                  Milestone 1
+                  Multi-Agent LLM-as-a-Judge
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium">
@@ -53,7 +53,7 @@ export default function App() {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              📖 M1.1 Research & Scoring
+              📖 Research & Evaluation Rubrics
             </button>
             <button
               onClick={() => setActiveTab('techstack')}
