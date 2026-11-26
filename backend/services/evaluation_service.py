@@ -63,6 +63,12 @@ class EvaluationService:
 
                 # Step 4: Store results
                 h = eval_output["hallucination"]
+                raw_details = {
+                    "relevance": eval_output["relevance"],
+                    "accuracy": eval_output["accuracy"],
+                    "hallucination": eval_output["hallucination"],
+                    "completeness": eval_output["completeness"],
+                }
                 result = EvaluationResult(
                     id=str(uuid.uuid4()),
                     submission_id=submission_id,
@@ -79,6 +85,7 @@ class EvaluationService:
                     overall_score=eval_output["overall_score"],
                     verdict=eval_output["verdict"],
                     retrieved_context=context_texts[:5],
+                    raw_details=raw_details,
                 )
                 db.add(result)
 

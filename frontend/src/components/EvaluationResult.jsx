@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 
 const VERDICT_STYLES = {
   EXCELLENT: {
@@ -46,6 +46,21 @@ const SEVERITY_BADGES = {
   CRITICAL: 'bg-rose-100 text-rose-800 border-rose-200',
 }
 
+const CLAIM_STATUS_STYLES = {
+  SUPPORTED: { badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: '✓' },
+  UNSUPPORTED: { badge: 'bg-rose-100 text-rose-800 border-rose-200', icon: '✗' },
+  CONTRADICTED: { badge: 'bg-red-100 text-red-800 border-red-200', icon: '⚡' },
+  UNVERIFIABLE: { badge: 'bg-slate-100 text-slate-700 border-slate-200', icon: '?' },
+}
+
+const RELEVANCE_TIER_STYLES = {
+  FULLY_RELEVANT: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  MOSTLY_RELEVANT: 'bg-teal-100 text-teal-800 border-teal-200',
+  PARTIALLY_RELEVANT: 'bg-amber-100 text-amber-800 border-amber-200',
+  MOSTLY_IRRELEVANT: 'bg-orange-100 text-orange-800 border-orange-200',
+  IRRELEVANT: 'bg-rose-100 text-rose-800 border-rose-200',
+}
+
 function ScoreProgressBar({ score, label, weight }) {
   const safeScore = score ?? 0
   const pct = Math.min(Math.max((safeScore / 10) * 100, 0), 100)
@@ -67,11 +82,61 @@ function ScoreProgressBar({ score, label, weight }) {
   )
 }
 
+function CollapsibleSection({ title, children, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <div className="border border-slate-200 rounded-lg overflow-hidden">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
+      >
+        <span className="text-sm font-semibold text-slate-700">{title}</span>
+        <span className="text-slate-400 text-xs">{open ? '▲ Hide' : '▼ Show'}</span>
+      </button>
+      {open && <div className="p-3">{children}</div>}
+    </div>
+  )
+}
+
+function ClaimsAnalysisTable({ claims }) {
+  if (!claims || claims.length === 0) return (
+    <p className="text-slate-400 text-xs italic">No claim-level analysis available.</p>
+  )
+  return (
+    <div className="space-y-2">
+      {claims.map((c, i) => {
+        const st = CLAIM_STATUS_STYLES[c.status] || CLAIM_STATUS_STYLES.UNVERIFIABLE
+        return (
+          <div key={i} className="rounded-lg border border-slate-200 bg-white p-3">
+            <div className="flex items-start gap-2 mb-1.5">
+              <span className={`text-xs font-bold px-2 py-0.5 rounded border flex-shrink-0 ${st.badge}`}>
+                {st.icon} {c.status}
+              </span>
+              <p className="text-slate-800 text-xs font-medium leading-relaxed">"{c.claim}"</p>
+            </div>
+            {c.evidence && c.evidence !== 'No supporting evidence found' && (
+              <div className="bg-indigo-50 border border-indigo-100 rounded px-2 py-1 mt-1">
+                <span className="text-xs font-bold text-indigo-600">Evidence: </span>
+                <span className="text-xs text-indigo-800">{c.evidence}</span>
+              </div>
+            )}
+            {c.reasoning && (
+              <p className="text-slate-500 text-xs mt-1 leading-relaxed italic">{c.reasoning}</p>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 export default function EvaluationResult({ result, evaluationId }) {
   if (!result) return null
 
   const { scores, overall_score, verdict, retrieved_context } = result
   const style = VERDICT_STYLES[verdict] || VERDICT_STYLES.ACCEPTABLE
+
+  const relevanceTierStyle = RELEVANCE_TIER_STYLES[scores?.relevance?.scale_tier] || 'bg-slate-100 text-slate-700 border-slate-200'
 
   return (
     <div className="space-y-6">
@@ -116,63 +181,159 @@ export default function EvaluationResult({ result, evaluationId }) {
         </div>
       </div>
 
-      {/* Agent Analysis Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Relevance Agent */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
-            <h4 className="font-bold text-slate-800 text-sm">🎯 Relevance Judge Agent</h4>
+      {/* ── M2.1 Relevance Agent Card ── */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+          <h4 className="font-bold text-slate-800 text-sm">🎯 M2.1 Relevance Judge Agent</h4>
+          <div className="flex items-center gap-2">
+            {scores?.relevance?.scale_tier && (
+              <span className={`text-xs font-bold px-2 py-0.5 rounded border ${relevanceTierStyle}`}>
+                {scores.relevance.scale_tier}
+              </span>
+            )}
             <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
               {scores?.relevance?.score ?? 'N/A'}/10
             </span>
           </div>
-          <p className="text-slate-600 text-sm leading-relaxed">{scores?.relevance?.reasoning || 'No details.'}</p>
         </div>
-
-        {/* Accuracy Agent */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
-            <h4 className="font-bold text-slate-800 text-sm">⚖️ Accuracy Judge Agent</h4>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-              {scores?.accuracy?.score ?? 'N/A'}/10
-            </span>
+        <p className="text-slate-600 text-sm leading-relaxed mb-3">{scores?.relevance?.reasoning || 'No details.'}</p>
+        {scores?.relevance?.coverage_assessment && (
+          <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-3 mb-2">
+            <p className="text-xs font-bold text-indigo-700 mb-1">Coverage Assessment</p>
+            <p className="text-xs text-indigo-900 leading-relaxed">{scores.relevance.coverage_assessment}</p>
           </div>
-          <p className="text-slate-600 text-sm leading-relaxed">{scores?.accuracy?.reasoning || 'No details.'}</p>
+        )}
+        {scores?.relevance?.issues?.length > 0 && (
+          <CollapsibleSection title={`⚠ ${scores.relevance.issues.length} Relevance Issue(s)`}>
+            <div className="space-y-1">
+              {scores.relevance.issues.map((issue, i) => (
+                <div key={i} className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded px-2 py-1">
+                  • {issue}
+                </div>
+              ))}
+            </div>
+          </CollapsibleSection>
+        )}
+      </div>
+
+      {/* ── M2.2 Accuracy Agent Card ── */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+          <h4 className="font-bold text-slate-800 text-sm">⚖️ M2.2 Accuracy Judge Agent</h4>
+          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+            {scores?.accuracy?.score ?? 'N/A'}/10
+          </span>
         </div>
+        <p className="text-slate-600 text-sm leading-relaxed mb-3">{scores?.accuracy?.reasoning || 'No details.'}</p>
 
-        {/* Hallucination Agent */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
-            <h4 className="font-bold text-slate-800 text-sm">🔍 Hallucination Detection Agent</h4>
-            <span className={`text-xs font-bold px-2 py-0.5 rounded border ${SEVERITY_BADGES[scores?.hallucination?.severity] || 'bg-slate-100 text-slate-700'}`}>
-              Severity: {scores?.hallucination?.severity || 'N/A'}
-            </span>
+        {scores?.accuracy?.supporting_evidence && scores?.accuracy?.supporting_evidence !== 'No supporting evidence extracted.' && (
+          <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mb-3">
+            <p className="text-xs font-bold text-emerald-700 mb-1">📎 Supporting Evidence</p>
+            <p className="text-xs text-emerald-900 leading-relaxed italic">"{scores.accuracy.supporting_evidence}"</p>
           </div>
-          <p className="text-slate-600 text-sm leading-relaxed mb-3">{scores?.hallucination?.reasoning || 'No details.'}</p>
-          {scores?.hallucination?.hallucinated_segments?.length > 0 && (
-            <div className="bg-rose-50 border border-rose-200 rounded-lg p-3">
-              <p className="text-xs font-bold text-rose-800 mb-1.5">Flagged Hallucinated Segments:</p>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {scores?.accuracy?.correct_claims?.length > 0 && (
+            <CollapsibleSection title={`✓ ${scores.accuracy.correct_claims.length} Correct Claim(s)`} defaultOpen={false}>
               <div className="space-y-1">
-                {scores.hallucination.hallucinated_segments.map((seg, i) => (
-                  <span key={i} className="inline-block bg-white text-rose-700 border border-rose-300 text-xs px-2 py-1 rounded font-mono mr-1 mb-1">
-                    "{seg}"
-                  </span>
+                {scores.accuracy.correct_claims.map((c, i) => (
+                  <div key={i} className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-100 rounded px-2 py-1">✓ {c}</div>
                 ))}
               </div>
-            </div>
+            </CollapsibleSection>
+          )}
+          {scores?.accuracy?.incorrect_claims?.length > 0 && (
+            <CollapsibleSection title={`✗ ${scores.accuracy.incorrect_claims.length} Incorrect Claim(s)`} defaultOpen={true}>
+              <div className="space-y-1">
+                {scores.accuracy.incorrect_claims.map((c, i) => (
+                  <div key={i} className="text-xs text-rose-800 bg-rose-50 border border-rose-100 rounded px-2 py-1">✗ {c}</div>
+                ))}
+              </div>
+            </CollapsibleSection>
+          )}
+          {scores?.accuracy?.partially_correct_claims?.length > 0 && (
+            <CollapsibleSection title={`~ ${scores.accuracy.partially_correct_claims.length} Partially Correct`}>
+              <div className="space-y-1">
+                {scores.accuracy.partially_correct_claims.map((c, i) => (
+                  <div key={i} className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded px-2 py-1">~ {c}</div>
+                ))}
+              </div>
+            </CollapsibleSection>
+          )}
+          {scores?.accuracy?.contradictory_claims?.length > 0 && (
+            <CollapsibleSection title={`⚡ ${scores.accuracy.contradictory_claims.length} Contradictory`}>
+              <div className="space-y-1">
+                {scores.accuracy.contradictory_claims.map((c, i) => (
+                  <div key={i} className="text-xs text-red-800 bg-red-50 border border-red-100 rounded px-2 py-1">⚡ {c}</div>
+                ))}
+              </div>
+            </CollapsibleSection>
           )}
         </div>
+      </div>
 
-        {/* Completeness Agent */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
-            <h4 className="font-bold text-slate-800 text-sm">📋 Completeness Judge Agent</h4>
+      {/* ── M2.3 Hallucination Agent Card ── */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+          <h4 className="font-bold text-slate-800 text-sm">🔍 M2.3 Hallucination Detection Agent</h4>
+          <div className="flex items-center gap-2">
+            <span className={`text-xs font-bold px-2 py-0.5 rounded border ${SEVERITY_BADGES[scores?.hallucination?.severity] || 'bg-slate-100 text-slate-700'}`}>
+              {scores?.hallucination?.severity || 'N/A'}
+            </span>
             <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-              {scores?.completeness?.score ?? 'N/A'}/10
+              {scores?.hallucination?.score ?? 'N/A'}/10
             </span>
           </div>
-          <p className="text-slate-600 text-sm leading-relaxed">{scores?.completeness?.reasoning || 'No details.'}</p>
         </div>
+        <p className="text-slate-600 text-sm leading-relaxed mb-3">{scores?.hallucination?.reasoning || 'No details.'}</p>
+
+        {/* Per-claim analysis — M2.3 key feature */}
+        {scores?.hallucination?.claims_analysis?.length > 0 && (
+          <div className="mb-3">
+            <CollapsibleSection
+              title={`🔬 Claim-Level Analysis — ${scores.hallucination.claims_analysis.length} claim(s) examined`}
+              defaultOpen={scores?.hallucination?.score < 7}
+            >
+              <ClaimsAnalysisTable claims={scores.hallucination.claims_analysis} />
+            </CollapsibleSection>
+          </div>
+        )}
+
+        {scores?.hallucination?.hallucinated_segments?.length > 0 && (
+          <div className="bg-rose-50 border border-rose-200 rounded-lg p-3">
+            <p className="text-xs font-bold text-rose-800 mb-1.5">🚨 Flagged Hallucinated Segments:</p>
+            <div className="space-y-1">
+              {scores.hallucination.hallucinated_segments.map((seg, i) => (
+                <span key={i} className="inline-block bg-white text-rose-700 border border-rose-300 text-xs px-2 py-1 rounded font-mono mr-1 mb-1">
+                  "{seg}"
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Completeness Agent */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+        <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
+          <h4 className="font-bold text-slate-800 text-sm">📋 Completeness Judge Agent</h4>
+          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+            {scores?.completeness?.score ?? 'N/A'}/10
+          </span>
+        </div>
+        <p className="text-slate-600 text-sm leading-relaxed">{scores?.completeness?.reasoning || 'No details.'}</p>
+        {scores?.completeness?.missing_aspects?.length > 0 && (
+          <div className="mt-3">
+            <CollapsibleSection title={`Missing Aspects (${scores.completeness.missing_aspects.length})`}>
+              <div className="space-y-1">
+                {scores.completeness.missing_aspects.map((a, i) => (
+                  <div key={i} className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1">• {a}</div>
+                ))}
+              </div>
+            </CollapsibleSection>
+          </div>
+        )}
       </div>
 
       {/* Retrieved RAG Context */}

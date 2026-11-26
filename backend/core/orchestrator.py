@@ -1,9 +1,11 @@
 """
 Evaluation Orchestrator — coordinates all judge agents and aggregates scores.
-M1.2 — Agent Orchestration
+M1.2 / M2 — Sequential agent execution to avoid Windows TCP-reset crashes.
+Each agent runs sequentially with retry logic built into BaseJudgeAgent._call_llm.
 """
 from typing import Optional
 import asyncio
+import logging
 
 from agents.relevance_agent import RelevanceJudgeAgent
 from agents.accuracy_agent import AccuracyJudgeAgent
@@ -12,6 +14,8 @@ from agents.completeness_agent import CompletenessJudgeAgent
 from agents.verdict_agent import VerdictAgent
 from core.config import settings
 
+logger = logging.getLogger(__name__)
+
 
 class EvaluationOrchestrator:
     """
@@ -19,10 +23,15 @@ class EvaluationOrchestrator:
 
     Flow:
       1. RAG retrieval — fetch relevant context from knowledge base
-      2. Run judge agents in parallel (Relevance, Accuracy, Hallucination, Completeness)
+      2. Run judge agents SEQUENTIALLY (avoids Windows TCP-reset on parallel Gemini calls)
       3. Aggregate scores via Verdict Agent
       4. Return structured evaluation result
+
+    Each agent is called one at a time with a short inter-agent delay to let the
+    HTTP connection pool drain between requests, preventing WinError 10053.
     """
+
+    INTER_AGENT_DELAY = 0.5  # seconds between agent calls
 
     def __init__(self):
         self.relevance_agent = RelevanceJudgeAgent()
@@ -30,6 +39,22 @@ class EvaluationOrchestrator:
         self.hallucination_agent = HallucinationDetectionAgent()
         self.completeness_agent = CompletenessJudgeAgent()
         self.verdict_agent = VerdictAgent()
+
+    async def _run_agent(self, name: str, coro) -> dict:
+        """Run a single agent coroutine with error handling."""
+        try:
+            logger.info(f"[Orchestrator] Running {name} agent...")
+            result = await coro
+            logger.info(f"[Orchestrator] {name} done — score={result.get('score', '?')}")
+            return result
+        except Exception as e:
+            logger.error(f"[Orchestrator] {name} agent failed: {e}")
+            return {
+                "dimension": name.lower(),
+                "score": 0.0,
+                "reasoning": f"Agent failed: {str(e)[:200]}",
+                "error": str(e),
+            }
 
     async def evaluate(
         self,
@@ -40,7 +65,7 @@ class EvaluationOrchestrator:
         retrieved_context: Optional[list] = None,
     ) -> dict:
         """
-        Run the full evaluation pipeline.
+        Run the full evaluation pipeline sequentially.
 
         Args:
             question: The original question
@@ -55,38 +80,47 @@ class EvaluationOrchestrator:
         ctx = retrieved_context or []
         ctx_text = "\n\n".join(ctx) if ctx else "No reference context available."
 
-        # Run all judge agents in parallel
-        relevance_task = self.relevance_agent.evaluate(
-            question=question,
-            ai_response=ai_response,
-            context=ctx_text,
+        # --- Sequential execution (prevents WinError 10053 TCP reset) ---
+        relevance_result = await self._run_agent(
+            "Relevance",
+            self.relevance_agent.evaluate(
+                question=question,
+                ai_response=ai_response,
+                context=ctx_text,
+            ),
         )
-        accuracy_task = self.accuracy_agent.evaluate(
-            question=question,
-            ai_response=ai_response,
-            reference_answer=reference_answer,
-            context=ctx_text,
-        )
-        hallucination_task = self.hallucination_agent.evaluate(
-            question=question,
-            ai_response=ai_response,
-            reference_answer=reference_answer,
-            context=ctx_text,
-        )
-        completeness_task = self.completeness_agent.evaluate(
-            question=question,
-            ai_response=ai_response,
-            reference_answer=reference_answer,
-            context=ctx_text,
-        )
+        await asyncio.sleep(self.INTER_AGENT_DELAY)
 
-        relevance_result, accuracy_result, hallucination_result, completeness_result = (
-            await asyncio.gather(
-                relevance_task,
-                accuracy_task,
-                hallucination_task,
-                completeness_task,
-            )
+        accuracy_result = await self._run_agent(
+            "Accuracy",
+            self.accuracy_agent.evaluate(
+                question=question,
+                ai_response=ai_response,
+                reference_answer=reference_answer,
+                context=ctx_text,
+            ),
+        )
+        await asyncio.sleep(self.INTER_AGENT_DELAY)
+
+        hallucination_result = await self._run_agent(
+            "Hallucination",
+            self.hallucination_agent.evaluate(
+                question=question,
+                ai_response=ai_response,
+                reference_answer=reference_answer,
+                context=ctx_text,
+            ),
+        )
+        await asyncio.sleep(self.INTER_AGENT_DELAY)
+
+        completeness_result = await self._run_agent(
+            "Completeness",
+            self.completeness_agent.evaluate(
+                question=question,
+                ai_response=ai_response,
+                reference_answer=reference_answer,
+                context=ctx_text,
+            ),
         )
 
         # Compute weighted overall score via Verdict Agent

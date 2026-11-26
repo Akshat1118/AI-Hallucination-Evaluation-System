@@ -81,6 +81,9 @@ class EvaluationResult(Base):
     # RAG context used
     retrieved_context = Column(JSON, nullable=True)
 
+    # Detailed agent outputs (M2 enhanced fields)
+    raw_details = Column(JSON, nullable=True)
+
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 

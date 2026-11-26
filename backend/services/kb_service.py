@@ -9,6 +9,23 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Global cache to load the embedding model and vector store only once
+_CACHED_EMBEDDER = None
+_CACHED_STORE = None
+
+
+def get_cached_resources():
+    global _CACHED_EMBEDDER, _CACHED_STORE
+    if _CACHED_EMBEDDER is None:
+        from knowledge_base.embeddings.embedder import Embedder
+        from core.config import settings
+        _CACHED_EMBEDDER = Embedder(model_name=settings.embed_model)
+    if _CACHED_STORE is None:
+        from knowledge_base.vectorstore.chroma_store import ChromaVectorStore
+        from core.config import settings
+        _CACHED_STORE = ChromaVectorStore(persist_dir=settings.chroma_persist_dir)
+    return _CACHED_EMBEDDER, _CACHED_STORE
+
 
 class KnowledgeBaseService:
     """
@@ -88,16 +105,14 @@ class KnowledgeBaseService:
 
     @staticmethod
     def _retrieve_sync(query: str, top_k: int = 5) -> list[dict]:
-        from knowledge_base.embeddings.embedder import Embedder
-        from knowledge_base.vectorstore.chroma_store import ChromaVectorStore
-        from core.config import settings
-
-        embedder = Embedder(model_name=settings.embed_model)
-        store = ChromaVectorStore(persist_dir=settings.chroma_persist_dir)
-
-        query_embedding = embedder.embed([query])[0]
-        results = store.query(query_embedding=query_embedding, top_k=top_k)
-        return results
+        try:
+            embedder, store = get_cached_resources()
+            query_embedding = embedder.embed([query])[0]
+            results = store.query(query_embedding=query_embedding, top_k=top_k)
+            return results
+        except Exception as e:
+            logger.warning(f"Retrieval fallback: {e}")
+            return []
 
     @staticmethod
     async def get_stats() -> dict:

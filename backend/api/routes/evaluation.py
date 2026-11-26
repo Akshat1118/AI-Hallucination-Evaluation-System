@@ -172,26 +172,29 @@ async def get_evaluation_result(
     retrieved_context = None
 
     if eval_result:
-        scores = {
-            "relevance": {
-                "score": eval_result.relevance_score,
-                "reasoning": eval_result.relevance_reasoning,
-            },
-            "accuracy": {
-                "score": eval_result.accuracy_score,
-                "reasoning": eval_result.accuracy_reasoning,
-            },
-            "hallucination": {
-                "score": eval_result.hallucination_score,
-                "severity": eval_result.hallucination_severity,
-                "reasoning": eval_result.hallucination_reasoning,
-                "hallucinated_segments": eval_result.hallucinated_segments,
-            },
-            "completeness": {
-                "score": eval_result.completeness_score,
-                "reasoning": eval_result.completeness_reasoning,
-            },
-        }
+        if eval_result.raw_details and isinstance(eval_result.raw_details, dict):
+            scores = eval_result.raw_details
+        else:
+            scores = {
+                "relevance": {
+                    "score": eval_result.relevance_score,
+                    "reasoning": eval_result.relevance_reasoning,
+                },
+                "accuracy": {
+                    "score": eval_result.accuracy_score,
+                    "reasoning": eval_result.accuracy_reasoning,
+                },
+                "hallucination": {
+                    "score": eval_result.hallucination_score,
+                    "severity": eval_result.hallucination_severity,
+                    "reasoning": eval_result.hallucination_reasoning,
+                    "hallucinated_segments": eval_result.hallucinated_segments,
+                },
+                "completeness": {
+                    "score": eval_result.completeness_score,
+                    "reasoning": eval_result.completeness_reasoning,
+                },
+            }
         overall_score = eval_result.overall_score
         verdict = eval_result.verdict
         retrieved_context = eval_result.retrieved_context
@@ -205,7 +208,7 @@ async def get_evaluation_result(
         overall_score=overall_score,
         verdict=verdict,
         retrieved_context=retrieved_context,
-        status=submission.status,
+        status="completed" if eval_result else submission.status,
     )
 
 
