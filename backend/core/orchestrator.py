@@ -138,4 +138,6 @@ class EvaluationOrchestrator:
             "completeness": completeness_result,
             "overall_score": verdict_result["overall_score"],
             "verdict": verdict_result["verdict"],
+            "major_issues": verdict_result.get("major_issues", []),
+            "consolidated_reasoning": verdict_result.get("consolidated_reasoning", ""),
         }

@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 
 from core.config import settings
 from db.models import init_db
-from api.routes import evaluation, knowledge_base, health
+from api.routes import evaluation, knowledge_base, health, batch
 
 
 @asynccontextmanager
@@ -51,6 +51,7 @@ app.add_middleware(
 # ---------------------------------------------------------------------------
 app.include_router(health.router, prefix="/api", tags=["Health"])
 app.include_router(evaluation.router, prefix="/api/v1", tags=["Evaluation"])
+app.include_router(batch.router, prefix="/api/v1", tags=["Batch Evaluation"])
 app.include_router(knowledge_base.router, prefix="/api/v1", tags=["Knowledge Base"])
 
 

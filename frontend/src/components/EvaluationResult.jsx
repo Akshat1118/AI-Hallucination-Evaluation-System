@@ -1,6 +1,27 @@
 import React, { useState } from 'react'
 
 const VERDICT_STYLES = {
+  Pass: {
+    color: 'text-emerald-700',
+    bg: 'bg-emerald-50 border-emerald-200',
+    badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    emoji: '✅',
+    summary: 'Response meets quality, factual accuracy, and grounding standards.'
+  },
+  'Needs Improvement': {
+    color: 'text-amber-700',
+    bg: 'bg-amber-50 border-amber-200',
+    badge: 'bg-amber-100 text-amber-800 border-amber-300',
+    emoji: '⚠️',
+    summary: 'Partial correctness with noticeable gaps, omissions, or borderline unsupported statements.'
+  },
+  Fail: {
+    color: 'text-rose-700',
+    bg: 'bg-rose-50 border-rose-200',
+    badge: 'bg-rose-100 text-rose-800 border-rose-300',
+    emoji: '❌',
+    summary: 'Critical hallucination, major factual inaccuracies, or off-topic failure. Requires review.'
+  },
   EXCELLENT: {
     color: 'text-emerald-700',
     bg: 'bg-emerald-50 border-emerald-200',
@@ -155,8 +176,17 @@ export default function EvaluationResult({ result, evaluationId }) {
               <h3 className={`text-3xl font-extrabold ${style.color}`}>{verdict}</h3>
             </div>
             <p className="text-slate-600 text-sm mt-2 max-w-xl leading-relaxed">
-              {style.summary}
+              {scores?.consolidated_reasoning || style.summary}
             </p>
+            {scores?.major_issues?.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {scores.major_issues.map((issue, idx) => (
+                  <span key={idx} className="text-xs bg-white/90 border border-rose-200 text-rose-700 px-2.5 py-1 rounded-md font-medium">
+                    ⚠ {issue}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="bg-white/80 backdrop-blur rounded-xl p-4 border border-slate-200/70 text-center min-w-[140px] shadow-sm">
@@ -318,22 +348,38 @@ export default function EvaluationResult({ result, evaluationId }) {
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
           <h4 className="font-bold text-slate-800 text-sm">📋 Completeness Judge Agent</h4>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-            {scores?.completeness?.score ?? 'N/A'}/10
-          </span>
+          <div className="flex items-center gap-2">
+            {scores?.completeness?.scale_tier && (
+              <span className="text-xs font-bold px-2 py-0.5 rounded border bg-indigo-50 text-indigo-700 border-indigo-200">
+                {scores.completeness.scale_tier}
+              </span>
+            )}
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+              {scores?.completeness?.score ?? 'N/A'}/10
+            </span>
+          </div>
         </div>
-        <p className="text-slate-600 text-sm leading-relaxed">{scores?.completeness?.reasoning || 'No details.'}</p>
-        {scores?.completeness?.missing_aspects?.length > 0 && (
-          <div className="mt-3">
-            <CollapsibleSection title={`Missing Aspects (${scores.completeness.missing_aspects.length})`}>
+        <p className="text-slate-600 text-sm leading-relaxed mb-3">{scores?.completeness?.reasoning || 'No details.'}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {scores?.completeness?.addressed_aspects?.length > 0 && (
+            <CollapsibleSection title={`✓ ${scores.completeness.addressed_aspects.length} Addressed Aspect(s)`}>
               <div className="space-y-1">
-                {scores.completeness.missing_aspects.map((a, i) => (
-                  <div key={i} className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1">• {a}</div>
+                {scores.completeness.addressed_aspects.map((a, i) => (
+                  <div key={i} className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-100 rounded px-2 py-1">✓ {a}</div>
                 ))}
               </div>
             </CollapsibleSection>
-          </div>
-        )}
+          )}
+          {scores?.completeness?.missing_aspects?.length > 0 && (
+            <CollapsibleSection title={`✗ ${scores.completeness.missing_aspects.length} Missing Aspect(s)`} defaultOpen={true}>
+              <div className="space-y-1">
+                {scores.completeness.missing_aspects.map((a, i) => (
+                  <div key={i} className="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded px-2 py-1">• {a}</div>
+                ))}
+              </div>
+            </CollapsibleSection>
+          )}
+        </div>
       </div>
 
       {/* Retrieved RAG Context */}

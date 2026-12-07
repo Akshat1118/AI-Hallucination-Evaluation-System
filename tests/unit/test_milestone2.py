@@ -115,15 +115,15 @@ class TestM2VerdictAgentIntegration:
             hallucination=hal,
             completeness=comp
         )
-        # 9*0.25 + 8*0.30 + 9*0.30 + 8*0.15 = 2.25 + 2.40 + 2.70 + 1.20 = 8.55 (GOOD tier: 7.0 - 8.99)
+        # 9*0.25 + 8*0.30 + 9*0.30 + 8*0.15 = 2.25 + 2.40 + 2.70 + 1.20 = 8.55 (Pass tier: >= 7.5)
         assert abs(res["overall_score"] - 8.55) < 0.01
-        assert res["verdict"] == "GOOD"
+        assert res["verdict"] == "Pass"
 
-        # Test EXCELLENT tier (>= 9.0)
+        # Test Pass tier (>= 7.5)
         res_excellent = verdict_agent.compute_verdict(
             relevance={"score": 9.5},
             accuracy={"score": 9.5},
             hallucination={"score": 9.5},
             completeness={"score": 9.0}
         )
-        assert res_excellent["verdict"] == "EXCELLENT"
+        assert res_excellent["verdict"] == "Pass"

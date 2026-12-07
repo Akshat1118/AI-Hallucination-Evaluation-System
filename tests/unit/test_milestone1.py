@@ -48,7 +48,7 @@ class TestVerdictAgent:
             completeness={"score": 10.0},
         )
         assert result["overall_score"] == 10.0
-        assert result["verdict"] == "EXCELLENT"
+        assert result["verdict"] == "Pass"
 
     def test_dangerous_verdict(self):
         from backend.agents.verdict_agent import VerdictAgent
@@ -60,7 +60,7 @@ class TestVerdictAgent:
             completeness={"score": 0.0},
         )
         assert result["overall_score"] == 0.0
-        assert result["verdict"] == "DANGEROUS"
+        assert result["verdict"] == "Fail"
 
     def test_weighted_calculation(self):
         from backend.agents.verdict_agent import VerdictAgent

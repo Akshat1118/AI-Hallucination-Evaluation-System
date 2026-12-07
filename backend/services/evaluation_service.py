@@ -68,6 +68,8 @@ class EvaluationService:
                     "accuracy": eval_output["accuracy"],
                     "hallucination": eval_output["hallucination"],
                     "completeness": eval_output["completeness"],
+                    "major_issues": eval_output.get("major_issues", []),
+                    "consolidated_reasoning": eval_output.get("consolidated_reasoning", ""),
                 }
                 result = EvaluationResult(
                     id=str(uuid.uuid4()),

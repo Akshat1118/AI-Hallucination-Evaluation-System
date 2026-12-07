@@ -1,7 +1,7 @@
 """
 SQLAlchemy database models for evaluation submissions and results.
 """
-from sqlalchemy import Column, String, Float, Text, DateTime, Boolean, JSON
+from sqlalchemy import Column, String, Float, Text, DateTime, Boolean, JSON, Integer
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from datetime import datetime, timezone
@@ -98,4 +98,37 @@ class KnowledgeBaseEntry(Base):
     context = Column(Text, nullable=True)
     chunk_id = Column(String, nullable=True)      # ChromaDB chunk ID
     embedded = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class BatchEvaluationJob(Base):
+    """Stores metadata and aggregated stats for a CSV batch evaluation."""
+    __tablename__ = "batch_evaluation_jobs"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    filename = Column(String, nullable=False)
+    status = Column(String, default="pending")  # pending | processing | completed | failed
+    total_rows = Column(Integer, default=0)
+    valid_rows = Column(Integer, default=0)
+    invalid_rows = Column(Integer, default=0)
+    processed_rows = Column(Integer, default=0)
+    validation_errors = Column(JSON, nullable=True)
+    aggregated_stats = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class BatchEvaluationItem(Base):
+    """Links a batch job to individual evaluation submissions/results."""
+    __tablename__ = "batch_evaluation_items"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    batch_id = Column(String, nullable=False)
+    row_index = Column(Integer, nullable=False)
+    submission_id = Column(String, nullable=True)
+    question = Column(Text, nullable=False)
+    ai_response = Column(Text, nullable=False)
+    reference_answer = Column(Text, nullable=True)
+    source_document = Column(Text, nullable=True)
+    status = Column(String, default="pending")  # pending | completed | failed
+    error_message = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
