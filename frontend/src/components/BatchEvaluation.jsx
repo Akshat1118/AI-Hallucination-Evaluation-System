@@ -149,6 +149,16 @@ export default function BatchEvaluation() {
               >
                 {batchData.status} ({progressPct}%)
               </span>
+              {batchData.status === 'completed' && (
+                <a
+                  href={`${API_BASE}/reports/batch/${batchData.batch_id}/pdf`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg shadow-xs transition"
+                >
+                  ⬇ Export PDF Report
+                </a>
+              )}
             </div>
 
             <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200 mb-6">

@@ -4,6 +4,7 @@ import EvaluationResult from './components/EvaluationResult'
 import ResearchDocumentation from './components/ResearchDocumentation'
 import TechStackView from './components/TechStackView'
 import BatchEvaluation from './components/BatchEvaluation'
+import DashboardView from './components/DashboardView'
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('evaluator') // 'evaluator' | 'research' | 'techstack'
@@ -57,6 +58,16 @@ export default function App() {
               📊 Batch Evaluation
             </button>
             <button
+              onClick={() => setActiveTab('dashboard')}
+              className={`px-3.5 py-1.5 rounded-lg transition ${
+                activeTab === 'dashboard'
+                  ? 'bg-white text-indigo-600 shadow-xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              📈 Dashboard
+            </button>
+            <button
               onClick={() => setActiveTab('research')}
               className={`px-3.5 py-1.5 rounded-lg transition ${
                 activeTab === 'research'
@@ -98,6 +109,8 @@ export default function App() {
         )}
 
         {activeTab === 'batch' && <BatchEvaluation />}
+
+        {activeTab === 'dashboard' && <DashboardView />}
 
         {activeTab === 'research' && <ResearchDocumentation />}
 

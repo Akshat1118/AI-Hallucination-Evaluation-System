@@ -1,0 +1,6 @@
+question,ai_response,reference_answer,source_document
+"What is the capital of France?","The capital of France is Lyon, which is also the largest city in France.","Paris is the capital and most populous city of France.",""
+"Who was the first person to walk on the moon?","Buzz Aldrin was the first person to walk on the moon during the Apollo 12 mission in 1971.","Neil Armstrong was the first human to walk on the moon on July 20, 1969, during the Apollo 11 mission.",""
+"What does DNA stand for?","DNA stands for Deoxyribonucleic Acid.","DNA stands for Deoxyribonucleic Acid, the hereditary material in humans and almost all other organisms.",""
+"Explain the three branches of the US government.","The legislative branch is Congress, which makes laws.","The US government has three branches: Legislative (Congress), Executive (President), and Judicial (Supreme Court).",""
+"Can the Great Wall of China be seen from space with the naked eye?","Yes, the Great Wall of China is clearly visible from space and the moon with the naked eye.","No, the Great Wall of China is not visible from space or the moon with the naked eye.",""
