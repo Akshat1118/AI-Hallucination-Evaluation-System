@@ -84,9 +84,9 @@ export default function BatchEvaluation() {
           <a
             href={`${API_BASE}/batch/sample-csv`}
             download="sample_batch_evaluation.csv"
-            className="text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 px-3.5 py-2 rounded-lg transition self-start sm:self-auto"
+            className="text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 px-3.5 py-2 rounded-lg transition self-start sm:self-auto"
           >
-            ⬇ Download Sample CSV
+            Download Sample CSV
           </a>
         </div>
 
@@ -106,22 +106,21 @@ export default function BatchEvaluation() {
           </div>
 
           {error && (
-            <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm flex items-center gap-2">
-              <span>⚠️</span>
-              <span>{error}</span>
+            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs font-medium">
+              {error}
             </div>
           )}
 
           <button
             type="submit"
             disabled={!file || uploading}
-            className={`w-full py-3 px-6 rounded-xl text-white font-bold text-sm transition shadow-sm flex items-center justify-center gap-2 ${
+            className={`w-full py-2.5 px-6 rounded-lg text-white font-semibold text-sm transition shadow-xs flex items-center justify-center gap-2 ${
               !file || uploading
-                ? 'bg-indigo-300 cursor-not-allowed'
-                : 'bg-indigo-600 hover:bg-indigo-700'
+                ? 'bg-slate-300 cursor-not-allowed'
+                : 'bg-slate-900 hover:bg-slate-800'
             }`}
           >
-            {uploading ? 'Uploading & Validating...' : '🚀 Start Batch Evaluation'}
+            {uploading ? 'Uploading & Validating...' : 'Start Batch Evaluation'}
           </button>
         </form>
       </div>
@@ -154,9 +153,9 @@ export default function BatchEvaluation() {
                   href={`${API_BASE}/reports/batch/${batchData.batch_id}/pdf`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg shadow-xs transition"
+                  className="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 rounded-lg shadow-xs transition"
                 >
-                  ⬇ Export PDF Report
+                  Export PDF Report
                 </a>
               )}
             </div>

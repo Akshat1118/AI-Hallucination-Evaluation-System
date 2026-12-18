@@ -71,11 +71,11 @@ export default function TechStackView() {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-6">
       <div>
-        <span className="text-xs font-bold text-teal-600 uppercase tracking-wider bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
+        <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">
           System Infrastructure
         </span>
-        <h2 className="text-2xl font-extrabold text-slate-900 mt-2">
-          Technology Stack Architecture
+        <h2 className="text-xl font-bold text-slate-900 mt-3 tracking-tight">
+          Technology Stack &amp; Architecture
         </h2>
         <p className="text-slate-500 text-sm mt-1">
           Detailed overview of libraries, frameworks, models, and databases powering the platform.

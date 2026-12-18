@@ -77,7 +77,7 @@ export default function DashboardView() {
             onClick={() => fetchStats()}
             className="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg transition"
           >
-            ↻ Refresh
+            Refresh
           </button>
           <a
             href={
@@ -87,9 +87,9 @@ export default function DashboardView() {
             }
             target="_blank"
             rel="noreferrer"
-            className="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow-xs transition"
+            className="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg shadow-xs transition"
           >
-            ⬇ Export PDF Report
+            Export PDF Report
           </a>
         </div>
       </div>
