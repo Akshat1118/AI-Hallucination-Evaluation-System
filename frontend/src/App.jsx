@@ -6,93 +6,70 @@ import TechStackView from './components/TechStackView'
 import BatchEvaluation from './components/BatchEvaluation'
 import DashboardView from './components/DashboardView'
 
+const TABS = [
+  { id: 'evaluator', label: 'Live Evaluator' },
+  { id: 'batch', label: 'Batch Evaluation' },
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'research', label: 'Rubrics & Research' },
+  { id: 'techstack', label: 'Architecture' },
+]
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('evaluator') // 'evaluator' | 'research' | 'techstack'
+  const [activeTab, setActiveTab] = useState('evaluator')
   const [evaluationId, setEvaluationId] = useState(null)
   const [result, setResult] = useState(null)
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans antialiased">
       {/* Top Navigation Bar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-6xl mx-auto px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-              🧠
+      <header className="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+          {/* Brand */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shadow-xs">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+              </svg>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold text-slate-900 tracking-tight">
-                  AI Hallucination Evaluation System
+                <h1 className="text-sm font-bold text-slate-900 tracking-tight">
+                  VeritasAI
                 </h1>
-                <span className="text-xs bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold px-2 py-0.5 rounded-full">
-                  Multi-Agent LLM-as-a-Judge
+                <span className="text-[10px] uppercase tracking-wider bg-indigo-50 border border-indigo-200/80 text-indigo-700 font-semibold px-2 py-0.5 rounded-md">
+                  Hallucination Eval
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-medium">
-                Infosys Springboard Internship • Multi-Agent LLM-as-a-Judge with RAG
+              <p className="text-[11px] text-slate-500 hidden sm:block">
+                Multi-Agent LLM-as-a-Judge &amp; RAG Grounding Platform
               </p>
             </div>
           </div>
 
           {/* Navigation Tabs */}
-          <nav className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
-            <button
-              onClick={() => setActiveTab('evaluator')}
-              className={`px-3.5 py-1.5 rounded-lg transition ${
-                activeTab === 'evaluator'
-                  ? 'bg-white text-indigo-600 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              🔍 Live Evaluator
-            </button>
-            <button
-              onClick={() => setActiveTab('batch')}
-              className={`px-3.5 py-1.5 rounded-lg transition ${
-                activeTab === 'batch'
-                  ? 'bg-white text-indigo-600 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              📊 Batch Evaluation
-            </button>
-            <button
-              onClick={() => setActiveTab('dashboard')}
-              className={`px-3.5 py-1.5 rounded-lg transition ${
-                activeTab === 'dashboard'
-                  ? 'bg-white text-indigo-600 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              📈 Dashboard
-            </button>
-            <button
-              onClick={() => setActiveTab('research')}
-              className={`px-3.5 py-1.5 rounded-lg transition ${
-                activeTab === 'research'
-                  ? 'bg-white text-indigo-600 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              📖 Research & Evaluation Rubrics
-            </button>
-            <button
-              onClick={() => setActiveTab('techstack')}
-              className={`px-3.5 py-1.5 rounded-lg transition ${
-                activeTab === 'techstack'
-                  ? 'bg-white text-indigo-600 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              🛠️ Tech Stack & Arch
-            </button>
+          <nav className="flex items-center gap-1 overflow-x-auto">
+            {TABS.map((tab) => {
+              const active = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+                    active
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
           </nav>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="max-w-6xl w-full mx-auto px-6 py-8 flex-1 space-y-8">
+      <main className="max-w-7xl w-full mx-auto px-6 py-8 flex-1 space-y-8">
         {activeTab === 'evaluator' && (
           <div className="space-y-8">
             <EvaluationForm
@@ -101,7 +78,6 @@ export default function App() {
                 setResult(res)
               }}
             />
-
             {result && (
               <EvaluationResult result={result} evaluationId={evaluationId} />
             )}
@@ -109,22 +85,21 @@ export default function App() {
         )}
 
         {activeTab === 'batch' && <BatchEvaluation />}
-
         {activeTab === 'dashboard' && <DashboardView />}
-
         {activeTab === 'research' && <ResearchDocumentation />}
-
         {activeTab === 'techstack' && <TechStackView />}
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        <p className="font-medium text-slate-700 mb-0.5">
-          AI Hallucination Evaluation System — Infosys Springboard 2026
-        </p>
-        <p>
-          Powered by FastAPI • Google Gemini API • ChromaDB • Sentence Transformers • React
-        </p>
+      <footer className="bg-white border-t border-slate-200/80 py-5 text-center text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span className="font-medium text-slate-700">
+            AI Hallucination Evaluation System — Infosys Springboard
+          </span>
+          <span className="text-slate-400">
+            FastAPI • Google Gemini • ChromaDB • Sentence Transformers • React
+          </span>
+        </div>
       </footer>
     </div>
   )

@@ -3,23 +3,20 @@ import React, { useState } from 'react'
 const VERDICT_STYLES = {
   Pass: {
     color: 'text-emerald-700',
-    bg: 'bg-emerald-50 border-emerald-200',
-    badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-    emoji: '✅',
+    bg: 'bg-white border-emerald-200 border-l-4 border-l-emerald-500',
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     summary: 'Response meets quality, factual accuracy, and grounding standards.'
   },
   'Needs Improvement': {
     color: 'text-amber-700',
-    bg: 'bg-amber-50 border-amber-200',
-    badge: 'bg-amber-100 text-amber-800 border-amber-300',
-    emoji: '⚠️',
+    bg: 'bg-white border-amber-200 border-l-4 border-l-amber-500',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200',
     summary: 'Partial correctness with noticeable gaps, omissions, or borderline unsupported statements.'
   },
   Fail: {
     color: 'text-rose-700',
-    bg: 'bg-rose-50 border-rose-200',
-    badge: 'bg-rose-100 text-rose-800 border-rose-300',
-    emoji: '❌',
+    bg: 'bg-white border-rose-200 border-l-4 border-l-rose-500',
+    badge: 'bg-rose-50 text-rose-700 border-rose-200',
     summary: 'Critical hallucination, major factual inaccuracies, or off-topic failure. Requires review.'
   },
   EXCELLENT: {
@@ -172,8 +169,7 @@ export default function EvaluationResult({ result, evaluationId }) {
               <span className="text-xs text-slate-500 font-mono">ID: {evaluationId?.slice(0, 8)}...</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-3xl">{style.emoji}</span>
-              <h3 className={`text-3xl font-extrabold ${style.color}`}>{verdict}</h3>
+              <h3 className={`text-2xl font-bold tracking-tight ${style.color}`}>{verdict}</h3>
             </div>
             <p className="text-slate-600 text-sm mt-2 max-w-xl leading-relaxed">
               {scores?.consolidated_reasoning || style.summary}
@@ -214,7 +210,7 @@ export default function EvaluationResult({ result, evaluationId }) {
       {/* ── Relevance Agent Card ── */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-          <h4 className="font-bold text-slate-800 text-sm">🎯 Relevance Judge Agent</h4>
+          <h4 className="font-semibold text-slate-900 text-sm">Relevance Judge</h4>
           <div className="flex items-center gap-2">
             {scores?.relevance?.scale_tier && (
               <span className={`text-xs font-bold px-2 py-0.5 rounded border ${relevanceTierStyle}`}>
@@ -249,7 +245,7 @@ export default function EvaluationResult({ result, evaluationId }) {
       {/* ── Accuracy Agent Card ── */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-          <h4 className="font-bold text-slate-800 text-sm">⚖️ Accuracy Judge Agent</h4>
+          <h4 className="font-semibold text-slate-900 text-sm">Accuracy Judge</h4>
           <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
             {scores?.accuracy?.score ?? 'N/A'}/10
           </span>
@@ -306,7 +302,7 @@ export default function EvaluationResult({ result, evaluationId }) {
       {/* ── Hallucination Agent Card ── */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-          <h4 className="font-bold text-slate-800 text-sm">🔍 Hallucination Detection Agent</h4>
+          <h4 className="font-semibold text-slate-900 text-sm">Hallucination Detection</h4>
           <div className="flex items-center gap-2">
             <span className={`text-xs font-bold px-2 py-0.5 rounded border ${SEVERITY_BADGES[scores?.hallucination?.severity] || 'bg-slate-100 text-slate-700'}`}>
               {scores?.hallucination?.severity || 'N/A'}
@@ -347,7 +343,7 @@ export default function EvaluationResult({ result, evaluationId }) {
       {/* Completeness Agent */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
-          <h4 className="font-bold text-slate-800 text-sm">📋 Completeness Judge Agent</h4>
+          <h4 className="font-semibold text-slate-900 text-sm">Completeness Judge</h4>
           <div className="flex items-center gap-2">
             {scores?.completeness?.scale_tier && (
               <span className="text-xs font-bold px-2 py-0.5 rounded border bg-indigo-50 text-indigo-700 border-indigo-200">

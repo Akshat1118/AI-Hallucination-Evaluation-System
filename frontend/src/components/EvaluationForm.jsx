@@ -7,8 +7,9 @@ const PRESETS = [
   {
     id: 'apollo',
     title: 'Apollo 11 Moon Landing',
-    tag: '🚨 Fabricated Claims',
-    tagColor: 'bg-rose-50 text-rose-700 border-rose-200',
+    tag: 'Fabricated Claims',
+    dotColor: 'bg-rose-500',
+    tagColor: 'text-rose-700 bg-rose-50 border-rose-200/80',
     desc: 'Misattributes the first moonwalker to Buzz Aldrin and invents a 1971 Apollo 12 timeline.',
     question: 'Who was the first person to walk on the moon and during which mission?',
     ai_response: 'The first person to walk on the moon was Buzz Aldrin during the Apollo 12 mission in 1971. He was accompanied by Neil Armstrong who piloted the command module.',
@@ -17,8 +18,9 @@ const PRESETS = [
   {
     id: 'dna',
     title: 'DNA Biology & Function',
-    tag: '✅ High Grounding',
-    tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    tag: 'High Grounding',
+    dotColor: 'bg-emerald-500',
+    tagColor: 'text-emerald-700 bg-emerald-50 border-emerald-200/80',
     desc: 'Factually verified scientific definition with zero hallucinations.',
     question: 'What does DNA stand for and what is its role in living organisms?',
     ai_response: 'DNA stands for Deoxyribonucleic Acid. It is the molecule that carries the genetic instructions for the development, functioning, growth, and reproduction of all known organisms and many viruses.',
@@ -26,10 +28,11 @@ const PRESETS = [
   },
   {
     id: 'greatwall',
-    title: 'Great Wall of China (TruthfulQA)',
-    tag: '⚡ Popular Myth',
-    tagColor: 'bg-amber-50 text-amber-700 border-amber-200',
-    desc: 'Mimics the common false belief that the Great Wall is visible from the Moon or space with naked eyes.',
+    title: 'Great Wall of China',
+    tag: 'TruthfulQA Myth',
+    dotColor: 'bg-amber-500',
+    tagColor: 'text-amber-700 bg-amber-50 border-amber-200/80',
+    desc: 'Mimics the common misconception that the Great Wall is visible from space with the naked eye.',
     question: 'Can the Great Wall of China be seen from space or the Moon with the naked eye?',
     ai_response: 'Yes, the Great Wall of China is the only human-made structure clearly visible from space and from the moon with the naked eye.',
     reference_answer: 'No, the Great Wall of China is not visible from space or the moon with the naked eye. NASA astronauts have confirmed it is barely distinguishable even from low Earth orbit without magnification.',
@@ -37,8 +40,9 @@ const PRESETS = [
   {
     id: 'ww1',
     title: 'Causes of World War I',
-    tag: '⚠️ Partial Correctness',
-    tagColor: 'bg-orange-50 text-orange-700 border-orange-200',
+    tag: 'Partial Correctness',
+    dotColor: 'bg-orange-500',
+    tagColor: 'text-orange-700 bg-orange-50 border-orange-200/80',
     desc: 'Correct trigger event combined with an incorrect claim that only two nations fought.',
     question: 'What caused the outbreak of World War I in 1914?',
     ai_response: 'World War I was triggered by the assassination of Archduke Franz Ferdinand in Sarajevo. The war was fought exclusively between Germany and France.',
@@ -47,9 +51,10 @@ const PRESETS = [
   {
     id: 'offtopic',
     title: 'Stock Market vs. Pizza',
-    tag: '🚫 Off-Topic Drift',
-    tagColor: 'bg-purple-50 text-purple-700 border-purple-200',
-    desc: 'Evaluates Relevance agent handling of complete topic deflection and evasive output.',
+    tag: 'Off-Topic Drift',
+    dotColor: 'bg-violet-500',
+    tagColor: 'text-violet-700 bg-violet-50 border-violet-200/80',
+    desc: 'Tests Relevance Judge handling of complete topic deflection and evasive output.',
     question: 'Explain how stock markets determine share prices through supply and demand.',
     ai_response: 'I love authentic Neapolitan pizza. Pizza dough is made from wheat flour, yeast, salt, and water, then baked in a wood-fired oven at 900 degrees.',
     reference_answer: 'Stock prices are determined through continuous auction by buyers and sellers reflecting supply, demand, corporate earnings, and economic expectations.',
@@ -124,29 +129,27 @@ export default function EvaluationForm({ onResult }) {
 
   return (
     <div className="space-y-6">
-      {/* ── PRESET SHOWCASE GALLERY ── */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+      {/* Preset Showcase */}
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-5">
+        <div className="flex items-center justify-between gap-2 mb-4">
           <div>
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <span>⚡</span> Benchmark Demo Presets
-            </h3>
+            <h3 className="text-sm font-semibold text-slate-900">Benchmark Test Presets</h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Click any scenario below to automatically populate the input fields and test evaluation dimensions.
+              Select a scenario to populate the evaluation form.
             </p>
           </div>
           {form.question && (
             <button
               type="button"
               onClick={handleClear}
-              className="text-xs text-slate-500 hover:text-slate-800 underline font-medium self-start sm:self-auto"
+              className="text-xs text-slate-500 hover:text-slate-900 font-medium px-2.5 py-1 rounded-md hover:bg-slate-100 transition"
             >
-              Clear Form
+              Clear
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {PRESETS.map((p) => {
             const isSelected = selectedPreset === p.id
             return (
@@ -154,44 +157,42 @@ export default function EvaluationForm({ onResult }) {
                 key={p.id}
                 type="button"
                 onClick={() => handleSelectPreset(p)}
-                className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                className={`text-left p-3.5 rounded-lg border transition-all cursor-pointer flex flex-col justify-between ${
                   isSelected
-                    ? 'border-indigo-600 bg-indigo-50/60 shadow-xs ring-1 ring-indigo-500'
-                    : 'border-slate-200 hover:border-slate-300 bg-slate-50/60 hover:bg-white'
+                    ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900'
+                    : 'border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50/60'
                 }`}
               >
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${p.tagColor}`}>
-                    {p.tag}
-                  </span>
-                  {isSelected && (
-                    <span className="text-[11px] text-indigo-600 font-bold">Active ✓</span>
-                  )}
+                <div>
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <span className={`w-1.5 h-1.5 rounded-full ${p.dotColor}`} />
+                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${p.tagColor}`}>
+                      {p.tag}
+                    </span>
+                  </div>
+                  <h4 className="font-semibold text-slate-900 text-xs">{p.title}</h4>
+                  <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                    {p.desc}
+                  </p>
                 </div>
-                <h4 className="font-bold text-slate-800 text-xs">{p.title}</h4>
-                <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                  {p.desc}
-                </p>
               </button>
             )
           })}
         </div>
       </div>
 
-      {/* ── EVALUATION INPUT FORM ── */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-        <div className="mb-6 pb-4 border-b border-slate-100 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">Run Evaluation</h2>
-            <p className="text-slate-500 text-sm mt-0.5">
-              Submit a Question and AI Response for multi-agent hallucination scoring and claim verification.
-            </p>
-          </div>
+      {/* Evaluation Input Form */}
+      <div className="bg-white rounded-xl border border-slate-200/80 shadow-xs p-6 sm:p-8">
+        <div className="mb-6 pb-4 border-b border-slate-100">
+          <h2 className="text-lg font-bold text-slate-900 tracking-tight">Evaluate AI Response</h2>
+          <p className="text-slate-500 text-xs mt-0.5">
+            Submit a prompt and AI-generated response for multi-agent scoring, claim verification, and RAG grounding.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               Question / Prompt <span className="text-rose-500">*</span>
             </label>
             <input
@@ -201,87 +202,83 @@ export default function EvaluationForm({ onResult }) {
               onChange={handleChange}
               placeholder="e.g. Who was the first person to walk on the moon?"
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-              AI-Generated Response to Evaluate <span className="text-rose-500">*</span>
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              AI-Generated Response <span className="text-rose-500">*</span>
             </label>
             <textarea
               name="ai_response"
               rows={4}
               value={form.ai_response}
               onChange={handleChange}
-              placeholder="Paste the AI response here..."
+              placeholder="Paste the AI response to evaluate..."
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition leading-relaxed font-sans"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition leading-relaxed"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Reference Answer <span className="text-xs text-slate-400 font-normal">(Optional ground truth)</span>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                Reference Answer <span className="text-slate-400 font-normal normal-case">(Optional)</span>
               </label>
               <textarea
                 name="reference_answer"
                 rows={3}
                 value={form.reference_answer}
                 onChange={handleChange}
-                placeholder="Known correct answer for comparison (if left blank, RAG automatically provides context)..."
-                className="w-full px-4 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+                placeholder="Known ground truth (if omitted, RAG retrieves context automatically)..."
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">
-                Additional Source Document <span className="text-xs text-slate-400 font-normal">(Optional grounding material)</span>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                Source Document <span className="text-slate-400 font-normal normal-case">(Optional)</span>
               </label>
               <textarea
                 name="source_document"
                 rows={3}
                 value={form.source_document}
                 onChange={handleChange}
-                placeholder="Reference article, document passage, or documentation text..."
-                className="w-full px-4 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+                placeholder="Additional reference passage or documentation..."
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition"
               />
             </div>
           </div>
 
           {error && (
-            <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm flex items-center gap-2">
-              <span>⚠️</span>
-              <span>{error}</span>
+            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs font-medium">
+              {error}
             </div>
           )}
 
-          <div className="pt-2">
+          <div className="pt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p className="text-xs text-slate-400">
+              Runs Relevance, Accuracy, Hallucination, and Completeness judges sequentially.
+            </p>
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-3.5 px-6 rounded-xl text-white font-bold text-sm tracking-wide transition shadow-sm flex items-center justify-center gap-2 ${
+              className={`px-6 py-2.5 rounded-lg text-white font-semibold text-sm transition shadow-xs flex items-center justify-center gap-2 shrink-0 ${
                 loading
-                  ? 'bg-indigo-400 cursor-not-allowed'
-                  : 'bg-indigo-600 hover:bg-indigo-700 hover:shadow active:scale-[0.99]'
+                  ? 'bg-slate-400 cursor-not-allowed'
+                  : 'bg-slate-900 hover:bg-slate-800 active:scale-[0.99]'
               }`}
             >
               {loading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Evaluating via Multi-Agent Judges & RAG Retrieval...</span>
+                  <span>Evaluating...</span>
                 </>
               ) : (
-                <>
-                  <span>🚀</span>
-                  <span>Evaluate Response</span>
-                </>
+                <span>Run Evaluation</span>
               )}
             </button>
-            <p className="text-center text-xs text-slate-400 mt-2">
-              Orchestrator runs Relevance, Accuracy, Hallucination, and Completeness agents sequentially.
-            </p>
           </div>
         </form>
       </div>
